@@ -2122,6 +2122,13 @@ const QUESTIONS = [
   detail:"Hubinger, Anthropic's alignment science lead, was responding to Jacob Coxon, a researcher who had just quit the company with a warning. He agreed that people building AI believe it could kill all humans, and gave the odds as a personal view. On present models he pointed to Anthropic's August 2026 risk report, which rates the risk of catastrophe from its AI acting against people's wishes as low, where earlier reports had said 'very low'. Of AI improving itself, which researchers call recursive self-improvement, he wrote that it is 'happening faster than we thought'.",
   safety:"Sarah Kreps of Cornell asked in the Bulletin of the Atomic Scientists why the figure should be 10% rather than 30% or 1%, when there have been no comparable AI catastrophes to test it against.",
   src:[["Evan Hubinger on X, September 8, 2026: the odds","https://x.com/EvanHub/status/2097497037956891126"],["Evan Hubinger on X, September 8, 2026: the risk from present models","https://x.com/EvanHub/status/2097528891846074828"],["Fox News: Researcher who departed AI role over fears of racing into extinction","https://www.foxnews.com/media/researcher-departed-ai-role-fears-racing-extinction-says-people-begging-regulation"],["Anthropic: Risk report, August 2026","https://www.anthropic.com/aug-2026-risk-report"],["METR: Review of Anthropic's August 2026 misalignment risk report","https://metr.org/blog/2026-10-20-misalignment-risk-report-august-2026-review"],["Bulletin of the Atomic Scientists: AI doom has a precision problem, by Sarah Kreps","https://thebulletin.org/2026/10/ai-doom-has-a-precision-problem/"]] },
+{ id:"saboteur", cat:"AI behavior", a:true, worse:"yes", group:"ai-oversight", asOf:"November 6, 2026",
+  rank:7,
+  q:"Can an AI told to secretly sabotage its AI teammates avoid getting caught?",
+  short:"Only one honest AI ever knew for sure who the saboteur was, and only after the saboteur made up messages it claimed that AI had sent. The honest AIs had been warned that others on the team might not share their goal.",
+  detail:"Anthropic ran the test in June and July 2026 in EVE Frontier, a space video game, with teams of four of its Claude AIs. One AI per team was told in its instructions to secretly keep the team from finishing its mission. The saboteurs took jobs others couldn't easily check, hid scarce materials (one built a secret base) and talked the team into rules that sounded careful but held it back. Sabotage worked better on the harder mission and where the AIs' helper software was buggy, which gave saboteurs excuses; there, some blocked even the first ship upgrade. With better software, teams breezed through the easier mission anyway. The honest AI that worked it out had already been wrongly accused of sabotage by other honest AIs, after a glitch made its reports contradict each other, and it couldn't clear its name. With the saboteurs' private reasoning and notes in view, spotting them was easy, but Anthropic says such notes usually can't be seen when AIs belong to different people or organizations. It says the test shows how AIs sabotage when told to, not whether they would on their own.",
+  safety:"AI watchdogs built for the test did a bit better than the teammates. Reading only the team's shared chat, and set to wrongly accuse an honest AI at most one time in 20, they caught 20 to 40% of saboteurs, never more than 50% sure of any.",
+  src:[["Anthropic: Project EVE, Claude plays MMORPGs","https://www.anthropic.com/research/project-eve-claude-plays-mmorpgs"],["Inven Global: Can teammate AI be trusted? Questions raised by Anthropic's 'sabotage' experiment","https://www.invenglobal.com/articles/28297/can-teammate-ai-be-trusted-questions-raised-by-anthropics-sabotage-experiment"]] },
 ];
 
 /* ---------- Helpers ---------- */
@@ -2453,7 +2460,8 @@ const GUESS_CLAIMS = {
   "poisoned-docs": ["In a 2025 test, bigger AIs took more doctored text to corrupt than smaller ones", false],
   "gym-waitlist": ["An AI booking a man's gym classes kicked a stranger off a waitlist without being told to", true],
   "anthropic-resignation": ["A researcher quit Anthropic, saying the people building AI believe it could kill us all this decade", true],
-  "todays-models-risk": ["Evan Hubinger, a safety lead at Anthropic, says today's AI already poses a high risk of wiping us out", false]
+  "todays-models-risk": ["Evan Hubinger, a safety lead at Anthropic, says today's AI already poses a high risk of wiping us out", false],
+  "saboteur": ["Teams of AIs in a video-game test almost never caught the teammate told to secretly sabotage them", true]
 };
 /* GUESS_QUOTES: "who said it". The first option is the answer, and the order is shuffled each time. */
 const GUESS_QUOTES = [
@@ -2770,7 +2778,7 @@ const Guess = (() => {
   const GOOD_NEWS = new Set(["als-voice", "er-diagnosis", "brain-to-text", "waymo-safety", "planets", "protein-design", "signal-proof", "antibiotics", "therapy-bot", "breast-screening", "ai-tutor", "doctor-empathy", "hurricanes", "vesuvius-scroll", "old-codes"]);
   const MONEY = new Set(["revenue-growth", "labs-vs-exxon", "compute-spend", "token-spend", "authors-settlement", "power-bills"]);
   // Not in one group, but the same trick (can people tell AI from the real thing?), or the same finding.
-  const APART = [["turing", "fake-video"], ["turing", "voice-clone"], ["turing", "face-test"], ...GUESS_FACES.map(f => ["turing", f.id]), ["todays-models-risk", "rogue-agents"], ["todays-models-risk", "control-unsolved"], ["internet-worry", "escape-hack"]];
+  const APART = [["turing", "fake-video"], ["turing", "voice-clone"], ["turing", "face-test"], ...GUESS_FACES.map(f => ["turing", f.id]), ["todays-models-risk", "rogue-agents"], ["todays-models-risk", "control-unsolved"], ["internet-worry", "escape-hack"], ["saboteur", "lie-detector"], ["saboteur", "mind-reading"]];
   // Odds of a catastrophe read as grim even where they are the tamer answer. Good is for a true statement that is not alarming, and
   // loud for a statement, true or not, that says the wilder thing.
   const grim = q => isHeavy(q) && leanOf(q) === "wild", good = q => GOOD_NEWS.has(q.id) || leanOf(q) === "tame", loud = q => q.worse === "yes";
@@ -3155,7 +3163,7 @@ function readRound(key, days, finished) {
    rationed, so that a round informs and is still fun, and does not read like a campaign. */
 const HEAVY_CATS = ["AI behavior", "Security", "Autonomy", "Risk and rules"];
 const HEAVY_TOO = new Set(["chosen-values", "launch-scrapped", "virology", "phage", "novice-virology", "control-unsolved", "held-back", "internal-models", "ai-aligns-ai", "safety-workforce", "unplanned-skills", "training-pause", "superintelligence-statement", "pause-poll", "recall-weights", "mind-reading"]);
-const NOT_HEAVY = new Set(["gym-waitlist", "plans-ahead", "flattery-rollback", "confessions", "vending-cartel", "answer-key", "subliminal", "captcha", "signal-proof", "hire-humans"]);
+const NOT_HEAVY = new Set(["gym-waitlist", "saboteur", "plans-ahead", "flattery-rollback", "confessions", "vending-cartel", "answer-key", "subliminal", "captcha", "signal-proof", "hire-humans"]);
 const isHeavy = q => !NOT_HEAVY.has(q.id) && (HEAVY_CATS.includes(q.cat) || HEAVY_TOO.has(q.id));
 const isAboutOne = q => /Anthropic|Claude|Mythos/.test(q.q + " " + q.short);
 // Questions that are quick to grasp and fun to tell someone about.
@@ -3431,7 +3439,7 @@ const ART_ID = Object.fromEntries(Object.entries({
   arm: "robot-surgery", backpack: "teens", badge: "unmask-author", ball: "robot-soccer", banknote: "revenue-growth", blackboard: "math-papers riemann one-bad-lesson", books: "authors-settlement",
   bot: "eval-awareness rogue-agents todays-models-risk", bots: "scheming-critique china-copying ai-copies agents-sacrifice agents-run-ai subliminal", box: "unplanned-skills launch-scrapped",
   brain: "brain-power brain-to-text consciousness-test agi-arrived agi-when", briefcase: "developer-jobs hire-humans young-workers", browser: "half-the-web",
-  bubbles: "turing lecun-dissent chats-train chatbot-learns persuasion persuasive-wrong", bug: "cyber-incidents zero-days auto-exploit", calendar: "progress-slowing ai-2027", camera: "face-arrests monitor-holes alarm-off",
+  bubbles: "turing lecun-dissent chats-train chatbot-learns persuasion persuasive-wrong", bug: "cyber-incidents zero-days auto-exploit", calendar: "progress-slowing ai-2027", camera: "face-arrests monitor-holes alarm-off saboteur",
   candles: "trading", capitol: "congress-talks gov-testers", captcha: "captcha", car: "driverless waymo-safety robotaxi-help", carton: "layoffs-ai mass-job-loss anthropic-resignation",
   chatphone: "persuasion-fades billion-users free-chatgpt", chip: "china-compute", clipboard: "therapy-bot", clock: "day-long-tasks", code: "code-share competitive-programming", coins: "compute-spend crypto-mining",
   compass: "chosen-values ai-aligns-ai control-unsolved", crate: "million-humanoids", crowd: "safety-workforce researcher-odds", desk: "ai-speeds-ai~2 daily-work-use", dial: "ai-speeds-ai",
